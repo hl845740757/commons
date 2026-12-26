@@ -112,6 +112,7 @@
     <Compile Include="Assets\Scripts\Wjybxx.BTree.Core\Runtime\TaskEntry.cs" />
     <Compile Include="Assets\Scripts\Wjybxx.BTree.Core\Runtime\Branch\ParallelChildHelper.cs" />
     <Compile Include="Assets\Scripts\Wjybxx.BTree.Core\Runtime\FSM\StateMachineTask.cs" />
+    <Compile Include="Assets\Scripts\Wjybxx.BTree.Core\Runtime\IAction.cs" />
     <None Include="Assets\Scripts\Wjybxx.BTree.Core\Runtime\Wjybxx.BTree.Core.asmdef" />
     <Reference Include="Unity.Plastic.Newtonsoft.Json">
       <HintPath>D:\github-mine\commons\unity\Library\PackageCache\com.unity.collab-proxy@2.9.2\Lib\Editor\Unity.Plastic.Newtonsoft.Json.dll</HintPath>

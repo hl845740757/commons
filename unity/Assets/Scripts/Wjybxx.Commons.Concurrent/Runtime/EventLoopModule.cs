@@ -29,6 +29,8 @@ namespace Wjybxx.Commons.Concurrent
 /// </summary>
 public abstract class EventLoopModule : IEventLoopModule
 {
+    /** 事件循环的全局组件id池 */
+    public static readonly ComponentIdPool ID_POOL = ComponentIdPool.NewPool();
 #nullable disable
     private IEventLoop _eventLoop;
     private ComponentId _cid;
@@ -76,7 +78,7 @@ public abstract class EventLoopModule : IEventLoopModule
     }
 
     private bool IsScript() {
-        return Cid.kind == ComponentKind.Script;
+        return Id.kind == ComponentKind.Script;
     }
 
     #endregion
@@ -88,13 +90,8 @@ public abstract class EventLoopModule : IEventLoopModule
     public IEventLoop EventLoop => _eventLoop;
     public ComponentStatus Status => _status;
 
-    public ComponentId Cid {
-        get {
-            if (_cid == null) {
-                _cid = ParseCid() ?? throw new InvalidOperationException();
-            }
-            return _cid;
-        }
+    public ComponentId Id {
+        get => _cid ??= ParseCid() ?? throw new InvalidOperationException();
         set {
             if (_status != ComponentStatus.New) {
                 throw new InvalidOperationException();
@@ -105,7 +102,7 @@ public abstract class EventLoopModule : IEventLoopModule
 
     /** 解析组件id -- 允许重写方法，从另外的池解析组件id  */
     protected virtual ComponentId ParseCid() {
-        return IEventLoopModule.GLOBAL.ValueOf(GetType());
+        return ID_POOL.ValueOf(GetType());
     }
 
     #endregion

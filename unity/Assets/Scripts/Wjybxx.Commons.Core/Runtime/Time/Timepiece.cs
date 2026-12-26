@@ -48,7 +48,7 @@ public class Timepiece : ITimepiece
         _frameCount++;
     }
 
-    public void SetCurrent(long time) {
+    public void SetCurrentTime(long time) {
         this._time = time;
     }
 

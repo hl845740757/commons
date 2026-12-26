@@ -65,6 +65,7 @@ public sealed class MpmcObjectBucket<T>
     // endregion
 
     public MpmcObjectBucket(int length) {
+        if (length < 0) throw new ArgumentOutOfRangeException(nameof(length));
         this.length = length;
 
         this.buffer = new T[length];

@@ -61,15 +61,15 @@ public abstract class AbstractEventLoop : IEventLoop
         this.indexedModuleList = ToIndexedArray(copiedModuleList).ToImmutableList2();
         // 需要update的模块缓存
         this.earlyUpdateModuleList = copiedModuleList
-            .Where(e => e.Cid.IsPrivateScript)
+            .Where(e => e.Id.IsPrivateScript)
             .Where(EventLoopModuleUtil.IsOverrideEarlyUpdate)
             .ToImmutableList2();
         this.updateModuleList = copiedModuleList
-            .Where(e => e.Cid.IsPrivateScript)
+            .Where(e => e.Id.IsPrivateScript)
             .Where(EventLoopModuleUtil.IsOverrideUpdate)
             .ToImmutableList2();
         this.lateUpdateModuleList = copiedModuleList
-            .Where(e => e.Cid.IsPrivateScript)
+            .Where(e => e.Id.IsPrivateScript)
             .Where(EventLoopModuleUtil.IsOverrideLateUpdate)
             .ToImmutableList2();
     }
@@ -308,7 +308,7 @@ public abstract class AbstractEventLoop : IEventLoop
         IEventLoopModule? comp;
         if (cid.cacheIndex < indexedModuleList.Count
             && (comp = indexedModuleList[cid.cacheIndex]) != null
-            && comp.Cid == cid) {
+            && comp.Id == cid) {
             return (T)comp;
         }
         return null;
@@ -318,14 +318,14 @@ public abstract class AbstractEventLoop : IEventLoop
         IEventLoopModule? comp;
         if (cid.cacheIndex < indexedModuleList.Count
             && (comp = indexedModuleList[cid.cacheIndex]) != null
-            && comp.Cid == cid) {
+            && comp.Id == cid) {
             return comp;
         }
         return null;
     }
 
     public bool ContainsComponent(IEventLoopModule comp) {
-        int index = comp.Cid.cacheIndex;
+        int index = comp.Id.cacheIndex;
         return index < indexedModuleList.Count && indexedModuleList[index] == comp;
     }
 
@@ -339,16 +339,16 @@ public abstract class AbstractEventLoop : IEventLoop
             return Array.Empty<EventLoopModule>();
         }
         int maxIndex = moduleList
-            .Select(e => e.Cid.cacheIndex)
+            .Select(e => e.Id.cacheIndex)
             .Max();
 
         EventLoopModule[] result = new EventLoopModule[maxIndex + 1];
         foreach (EventLoopModule module in moduleList) {
-            EventLoopModule exist = result[module.Cid.cacheIndex];
+            EventLoopModule exist = result[module.Id.cacheIndex];
             if (exist != null) {
-                throw new InvalidOperationException("module is duplicate, cid: " + module.Cid);
+                throw new InvalidOperationException("module is duplicate, cid: " + module.Id);
             }
-            result[module.Cid.cacheIndex] = module;
+            result[module.Id.cacheIndex] = module;
         }
         return result;
     }
