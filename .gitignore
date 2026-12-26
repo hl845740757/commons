@@ -58,3 +58,6 @@ build/
 csharp/*/Generated
 unity/UserSettings/
 .zcode/
+
+# OpenSpec
+openspec/

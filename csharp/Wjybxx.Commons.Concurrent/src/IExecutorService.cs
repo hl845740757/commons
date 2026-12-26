@@ -121,7 +121,7 @@ public interface IExecutorService : IExecutor
     /// </summary>
     /// <param name="action">待执行的函数</param>
     /// <param name="options">调度选项</param>
-    /// <param name="cancelToken"></param>
+    /// <param name="cancelToken">取消令牌</param>
     /// <returns></returns>
     ValueFuture SubmitAction(Action action, int options = 0, CancellationToken cancelToken = default);
 

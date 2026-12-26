@@ -32,9 +32,7 @@ public abstract class ConcurrentObjectPool
 
     /** 默认的全局StringBuilderPool */
     public static readonly ConcurrentObjectPool<StringBuilder> SharedStringBuilderPool =
-        new(() => new StringBuilder(1024), builder => builder.Clear(),
-            SBP_POOL_SIZE,
-            builder => builder.Capacity >= 1024 && builder.Capacity <= SBP_MAX_CAPACITY);
+        new(() => new StringBuilder(1024), builder => builder.Clear(), SBP_POOL_SIZE);
 
     /// <summary>
     /// 提供统一API清理对象池
@@ -52,27 +50,62 @@ public class ConcurrentObjectPool<T> : ConcurrentObjectPool, IObjectPool<T> wher
 {
     private readonly Func<T> _factory;
     private readonly Action<T> _cleaner;
-    private readonly Func<T, bool>? _filter;
     private readonly Action<T>? _destroyer;
+    private readonly Action<T>? _activator;
     private readonly MpmcObjectBucket<T> _freeObjects;
 
     /// <summary>
     /// 
     /// </summary>
-    /// <param name="factory">对象创建工厂</param>
+    /// <param name="factory">创建方法</param>
     /// <param name="cleaner">重置方法</param>
     /// <param name="poolSize">池大小；0表示不缓存对象</param>
-    /// <param name="filter">回收对象的过滤器</param>
-    /// <param name="destroyer">对象销毁器</param>
-    public ConcurrentObjectPool(Func<T> factory, Action<T> cleaner, int poolSize = 64,
-                                Func<T, bool>? filter = null, Action<T>? destroyer = null) {
+    public ConcurrentObjectPool(Func<T> factory, Action<T> cleaner, int poolSize = 64)
+        : this(factory, cleaner, destroyer: null, poolSize) {
+    }
+
+    /// <summary>
+    /// 
+    /// </summary>
+    /// <param name="factory">创建方法</param>
+    /// <param name="cleaner">重置方法</param>
+    /// <param name="destroyer">销毁方法</param>
+    /// <param name="poolSize">池大小；0表示不缓存对象</param>
+    public ConcurrentObjectPool(Func<T> factory, Action<T> cleaner, Action<T>? destroyer, int poolSize = 64) {
         _factory = factory ?? throw new ArgumentNullException(nameof(factory));
         _cleaner = cleaner ?? throw new ArgumentNullException(nameof(cleaner));
-        _filter = filter;
         _destroyer = destroyer;
         _freeObjects = new MpmcObjectBucket<T>(poolSize);
     }
 
+    /// <summary>
+    /// 对象工厂
+    /// </summary>
+    public Func<T> Factory {
+        get => _factory;
+        init => _factory = value ?? throw new ArgumentNullException(nameof(value));
+    }
+    /// <summary>
+    /// 对象清理器
+    /// </summary>
+    public Action<T> Cleaner {
+        get => _cleaner;
+        init => _cleaner = value ?? throw new ArgumentNullException(nameof(value));
+    }
+    /// <summary>
+    /// 对象销毁器
+    /// </summary>
+    public Action<T>? Destroyer {
+        get => _destroyer;
+        init => _destroyer = value;
+    }
+    /// <summary>
+    /// 对象激活器
+    /// </summary>
+    public Action<T>? Activator {
+        get => _activator;
+        init => _activator = value;
+    }
     /// <summary>
     /// 对象池大小
     /// </summary>
@@ -86,16 +119,17 @@ public class ConcurrentObjectPool<T> : ConcurrentObjectPool, IObjectPool<T> wher
     public int AvailableCount() => _freeObjects.Count;
 
     public T Acquire() {
-        if (_freeObjects.Poll(out T result)) {
-            return result;
+        if (!_freeObjects.Poll(out T result)) {
+            result = _factory.Invoke();
         }
-        return _factory.Invoke();
+        _activator?.Invoke(result);
+        return result;
     }
 
     public void Release(T obj) {
         if (obj == null) throw new ArgumentNullException(nameof(obj));
         _cleaner.Invoke(obj);
-        if ((_filter == null || _filter.Invoke(obj)) && _freeObjects.Offer(obj)) {
+        if (_freeObjects.Offer(obj)) {
             return;
         }
         _destroyer?.Invoke(obj);

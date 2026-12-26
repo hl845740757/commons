@@ -29,8 +29,8 @@ namespace Commons.Tests.Concurrent;
 public class EventLoopModuleTest
 {
     private static IEventLoop eventLoop;
-    private static ComponentId<DataModule> dataCid = IEventLoopModule.GLOBAL.ValueOf<DataModule>();
-    private static ComponentId<BehaviorModule> behaviorCid = IEventLoopModule.GLOBAL.ValueOf<BehaviorModule>();
+    private static ComponentId<DataModule> dataCid = EventLoopModule.ID_POOL.ValueOf<DataModule>();
+    private static ComponentId<BehaviorModule> behaviorCid = EventLoopModule.ID_POOL.ValueOf<BehaviorModule>();
 
     [SetUp]
     public void SetUp() {

@@ -16,22 +16,19 @@
 
 #endregion
 
-using Wjybxx.Commons;
-
 namespace Wjybxx.BTree.Condition
 {
 /// <summary>
-/// 额外的条件节点抽象
+/// 轻量条件节点抽象
 ///
 /// 注：该抽象的目的在于减少条件节点的开销 —— Task实现条件的成本较高，包含大量的状态维护。
 /// </summary>
 /// <typeparam name="T">黑板类型</typeparam>
-[SerializeReference]
 public interface ICondition<in T>
 {
     /// <summary>
     /// 条件测试
-    ///
+    /// 
     /// 注意：成功码固定为0，失败码应当从4开始，即<see cref="TaskStatus.ERROR"/>
     /// </summary>
     /// <returns>错误码</returns>

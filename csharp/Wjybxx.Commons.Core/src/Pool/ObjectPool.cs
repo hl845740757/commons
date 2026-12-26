@@ -37,8 +37,8 @@ public class ObjectPool<T> : IObjectPool<T>
 {
     private readonly Func<T> _factory;
     private readonly Action<T> _cleaner;
-    private readonly Func<T, bool>? _filter;
     private readonly Action<T>? _destroyer;
+    private readonly Action<T>? _activator;
 
     private int _poolSize;
     private readonly Stack<T> _freeObjects;
@@ -46,21 +46,56 @@ public class ObjectPool<T> : IObjectPool<T>
     /// <summary>
     /// 
     /// </summary>
-    /// <param name="factory">对象创建工厂</param>
+    /// <param name="factory">创建方法</param>
     /// <param name="cleaner">重置方法</param>
     /// <param name="poolSize">池大小；0表示不缓存对象</param>
-    /// <param name="filter">回收对象的过滤器</param>
-    /// <param name="destroyer">对象被销毁时用</param>
-    public ObjectPool(Func<T> factory, Action<T> cleaner, int poolSize = 64,
-                      Func<T, bool>? filter = null, Action<T>? destroyer = null) {
-        this._factory = factory ?? throw new ArgumentNullException(nameof(factory));
-        this._cleaner = cleaner ?? throw new ArgumentNullException(nameof(cleaner));
-        this._poolSize = poolSize;
-        this._filter = filter;
-        this._destroyer = destroyer;
-        this._freeObjects = new Stack<T>(poolSize / 2);
+    public ObjectPool(Func<T> factory, Action<T> cleaner, int poolSize = 64)
+        : this(factory, cleaner, destroyer: null, poolSize) {
     }
 
+    /// <summary>
+    /// 
+    /// </summary>
+    /// <param name="factory">创建方法</param>
+    /// <param name="cleaner">重置方法</param>
+    /// <param name="destroyer">销毁方法</param>
+    /// <param name="poolSize">池大小；0表示不缓存对象</param>
+    public ObjectPool(Func<T> factory, Action<T> cleaner, Action<T>? destroyer, int poolSize = 64) {
+        this._factory = factory ?? throw new ArgumentNullException(nameof(factory));
+        this._cleaner = cleaner ?? throw new ArgumentNullException(nameof(cleaner));
+        this._destroyer = destroyer;
+        this._poolSize = poolSize;
+        this._freeObjects = new Stack<T>(poolSize < 8 ? poolSize : poolSize / 2);
+    }
+
+    /// <summary>
+    /// 对象工厂
+    /// </summary>
+    public Func<T> Factory {
+        get => _factory;
+        init => _factory = value ?? throw new ArgumentNullException(nameof(value));
+    }
+    /// <summary>
+    /// 对象清理器
+    /// </summary>
+    public Action<T> Cleaner {
+        get => _cleaner;
+        init => _cleaner = value ?? throw new ArgumentNullException(nameof(value));
+    }
+    /// <summary>
+    /// 对象销毁器
+    /// </summary>
+    public Action<T>? Destroyer {
+        get => _destroyer;
+        init => _destroyer = value;
+    }
+    /// <summary>
+    /// 对象激活器
+    /// </summary>
+    public Action<T>? Activator {
+        get => _activator;
+        init => _activator = value;
+    }
     /// <summary>
     /// 对象池大小
     /// </summary>
@@ -80,17 +115,18 @@ public class ObjectPool<T> : IObjectPool<T>
     public int FreeCount => _freeObjects.Count;
 
     public T Acquire() {
-        if (_freeObjects.TryPop(out T result)) {
-            return result;
+        if (!_freeObjects.TryPop(out T result)) {
+            result = _factory.Invoke();
         }
-        return _factory();
+        _activator?.Invoke(result);
+        return result;
     }
 
     public void Release(T obj) {
         if (obj == null) throw new ArgumentNullException(nameof(obj));
         // 先调用reset，避免reset出现异常导致添加脏对象到缓存池中 -- 断言是否在池中还是有较大开销
-        _cleaner(obj);
-        if (_freeObjects.Count < _poolSize && (_filter == null || _filter.Invoke(obj))) {
+        _cleaner.Invoke(obj);
+        if (_freeObjects.Count < _poolSize) {
             _freeObjects.Push(obj);
         } else {
             _destroyer?.Invoke(obj);

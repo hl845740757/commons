@@ -38,6 +38,9 @@ public static class LoggerExtensions
     public static void Trace(this ILogger logger, Exception ex) => logger.Log(Level.Trace, ex);
 
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
+    public static void Trace(this ILogger logger, string format) => logger.Log(Level.Trace, format);
+
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public static void Trace(this ILogger logger, string format, params object?[] args) => logger.Log(Level.Trace, format, args);
 
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
@@ -55,6 +58,9 @@ public static class LoggerExtensions
 
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public static void Debug(this ILogger logger, Exception ex) => logger.Log(Level.Debug, ex);
+
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
+    public static void Debug(this ILogger logger, string format) => logger.Log(Level.Debug, format);
 
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public static void Debug(this ILogger logger, string format, params object?[] args) => logger.Log(Level.Debug, format, args);
@@ -76,6 +82,9 @@ public static class LoggerExtensions
     public static void Info(this ILogger logger, Exception ex) => logger.Log(Level.Info, ex);
 
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
+    public static void Info(this ILogger logger, string format) => logger.Log(Level.Info, format);
+
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public static void Info(this ILogger logger, string format, params object?[] args) => logger.Log(Level.Info, format, args);
 
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
@@ -95,6 +104,9 @@ public static class LoggerExtensions
     public static void Warn(this ILogger logger, Exception ex) => logger.Log(Level.Warn, ex);
 
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
+    public static void Warn(this ILogger logger, string format) => logger.Log(Level.Warn, format);
+
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public static void Warn(this ILogger logger, string format, params object?[] args) => logger.Log(Level.Warn, format, args);
 
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
@@ -112,6 +124,9 @@ public static class LoggerExtensions
 
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public static void Error(this ILogger logger, Exception ex) => logger.Log(Level.Error, ex);
+
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
+    public static void Error(this ILogger logger, string format) => logger.Log(Level.Error, format);
 
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public static void Error(this ILogger logger, string format, params object?[] args) => logger.Log(Level.Error, format, args);

@@ -523,6 +523,7 @@ public sealed class DsonCodecConfig
         // 日期时间
         config.AddCodec(new DateTimeCodec());
         config.AddCodec(new DateTimeOffsetCodec());
+        config.AddCodec(new TimeSpanCodec());
 
         // TODO 特殊Codec绑定
         config.AddCodec(new ObjectCodec());

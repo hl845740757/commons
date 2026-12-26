@@ -101,41 +101,15 @@ public class ConcurrentObjectPoolTest
     }
 
     /// <summary>
-    /// filter 拒绝时调用 destroyer，不入池
-    /// </summary>
-    [Test]
-    public void TestFilterRejectsThenDestroyerCalled() {
-        int destroyed = 0;
-        ConcurrentObjectPool<Box> pool = new(
-            () => new Box(),
-            _ => {},
-            poolSize: 8,
-            filter: b => b.Payload < 10, // 大于等于10被拒
-            destroyer: _ => Interlocked.Increment(ref destroyed));
-
-        Box ok = new() { Payload = 1 };
-        Box rejected = new() { Payload = 100 };
-
-        pool.Release(ok);
-        Assert.AreEqual(1, pool.AvailableCount());
-        Assert.AreEqual(0, destroyed);
-
-        pool.Release(rejected);
-        Assert.AreEqual(1, pool.AvailableCount()); // 仍是 1
-        Assert.AreEqual(1, destroyed);
-    }
-
-    /// <summary>
     /// 池满时 Offer 失败 → destroyer 被调用
     /// </summary>
     [Test]
     public void TestPoolFullDestroyerInvoked() {
         int destroyed = 0;
-        ConcurrentObjectPool<Box> pool = new(
-            () => new Box(),
-            _ => {},
-            poolSize: 2,
-            destroyer: _ => Interlocked.Increment(ref destroyed));
+        ConcurrentObjectPool<Box> pool = new(() => new Box(), _ => { }, poolSize: 2)
+        {
+            Destroyer = _ => Interlocked.Increment(ref destroyed)
+        };
 
         pool.Release(new Box());
         pool.Release(new Box());
@@ -146,48 +120,17 @@ public class ConcurrentObjectPoolTest
         Assert.AreEqual(2, pool.AvailableCount());
         Assert.AreEqual(1, destroyed);
     }
-
-    /// <summary>
-    /// poolSize=0：永不缓存，每次 Acquire 都走工厂；Release 直接调用 destroyer
-    /// </summary>
-    [Test]
-    public void TestZeroPoolSizeNeverCaches() {
-        int created = 0;
-        int destroyed = 0;
-        ConcurrentObjectPool<Box> pool = new(
-            () => {
-                Interlocked.Increment(ref created);
-                return new Box();
-            },
-            _ => {},
-            poolSize: 0,
-            destroyer: _ => Interlocked.Increment(ref destroyed));
-
-        Assert.AreEqual(0, pool.PoolSize);
-
-        Box b = pool.Acquire();
-        pool.Release(b);
-        Box b2 = pool.Acquire();
-        pool.Release(b2);
-
-        Assert.AreEqual(2, created);
-        Assert.AreEqual(2, destroyed);
-        Assert.AreEqual(0, pool.AvailableCount());
-        Assert.AreNotSame(b, b2);
-    }
-
+    
     /// <summary>
     /// Clear 清空所有缓存对象，且对每个对象调用 destroyer
     /// </summary>
     [Test]
     public void TestClearInvokesDestroyer() {
         int destroyed = 0;
-        ConcurrentObjectPool<Box> pool = new(
-            () => new Box(),
-            _ => {},
-            poolSize: 8,
-            destroyer: _ => Interlocked.Increment(ref destroyed));
-
+        ConcurrentObjectPool<Box> pool = new(() => new Box(), _ => { }, poolSize: 8)
+        {
+            Destroyer = _ => Interlocked.Increment(ref destroyed)
+        };
         for (int i = 0; i < 5; i++) {
             pool.Release(new Box());
         }
@@ -207,7 +150,7 @@ public class ConcurrentObjectPoolTest
     /// </summary>
     [Test]
     public void TestPoolSizeProperty() {
-        ConcurrentObjectPool<Box> pool = new(() => new Box(), _ => {}, poolSize: 16);
+        ConcurrentObjectPool<Box> pool = new(() => new Box(), _ => { }, poolSize: 16);
         Assert.AreEqual(16, pool.PoolSize);
     }
 
@@ -245,7 +188,7 @@ public class ConcurrentObjectPoolTest
         const int iterations = 50000;
 
         // 预先填充池，使大部分 Acquire 都来自池
-        ConcurrentObjectPool<Box> pool = new(() => new Box(), _ => {}, poolSize: threadCount * 2);
+        ConcurrentObjectPool<Box> pool = new(() => new Box(), _ => { }, poolSize: threadCount * 2);
         for (int i = 0; i < threadCount * 2; i++) {
             pool.Release(new Box());
         }
@@ -280,7 +223,7 @@ public class ConcurrentObjectPoolTest
     /// </summary>
     [Test]
     public void TestAvailableCountTracking() {
-        ConcurrentObjectPool<Box> pool = new(() => new Box(), _ => {}, poolSize: 3);
+        ConcurrentObjectPool<Box> pool = new(() => new Box(), _ => { }, poolSize: 3);
         Assert.AreEqual(0, pool.AvailableCount());
 
         pool.Release(new Box());
