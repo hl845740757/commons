@@ -417,18 +417,6 @@ public abstract class Task<T> : ICancelTokenListener where T : class
 
     /// <summary>
     /// 该方法用于测试自己的状态和事件数据。
-    /// (任何事件处理中，都用用户自身检测取消信号)
-    ///
-    /// 如果通过条件Task来实现事件过滤，那么通常的写法如下：
-    /// <code>
-    ///     blackboard.Set("event", event); // task通过黑板获取事件对象
-    ///     try {
-    ///         return Template_CheckGuard(eventFilter);
-    ///     } finally {
-    ///         blackboard.Remove("event");
-    ///     }
-    /// </code>
-    /// ps: 如果想支持编辑器中测试事件属性，event通常需要实现为KV结构。
     /// </summary>
     /// <param name="eventObj"></param>
     /// <returns></returns>

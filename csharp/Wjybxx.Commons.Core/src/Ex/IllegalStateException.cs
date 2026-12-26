@@ -19,7 +19,7 @@
 using System;
 
 
-namespace Wjybxx.Commons
+namespace Wjybxx.Commons.Ex
 {
 /// <summary>
 /// 该异常表示对象的状态错误

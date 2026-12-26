@@ -44,7 +44,7 @@ public interface ITimepiece : ITimeProvider
     /// 设置当前时间戳
     /// </summary>
     /// <param name="time"></param>
-    void SetCurrent(long time);
+    void SetCurrentTime(long time);
 
     /// <summary>
     /// 在不修改当前时间戳的情况下修改deltaTime

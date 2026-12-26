@@ -38,8 +38,6 @@ namespace Wjybxx.Commons.Concurrent
 /// </summary>
 public interface IEventLoopModule
 {
-    /** 事件循环的全局组件id池 */
-    public static readonly ComponentIdPool GLOBAL = ComponentIdPool.NewPool();
 #nullable disable
     /// <summary>
     /// 绑定的事件循环，尚未挂载的情况下返回null
@@ -54,7 +52,7 @@ public interface IEventLoopModule
     /// 
     /// <exception cref="InvalidOperationException">如果不处于初始化状态</exception>
     /// </summary>
-    ComponentId Cid { get; set; }
+    ComponentId Id { get; set; }
 
     /// <summary>
     /// 获取组件的状态

@@ -470,7 +470,7 @@ public class DisruptorEventLoop<T> : AbstractEventLoop, IDisruptorEventLoop<T> w
     protected void StartModules() {
         // 模块的部分数据初始化
         foreach (EventLoopModule module in moduleList) {
-            if (module.Cid.shared) {
+            if (module.Id.shared) {
                 continue;
             }
             if (module.Status == ComponentStatus.New) {
@@ -479,14 +479,14 @@ public class DisruptorEventLoop<T> : AbstractEventLoop, IDisruptorEventLoop<T> w
         }
         // 解决模块之间的依赖
         foreach (EventLoopModule module in moduleList) {
-            if (!module.Cid.IsPrivateScript) {
+            if (!module.Id.IsPrivateScript) {
                 continue;
             }
             module.ResolveDependence();
         }
         // 顺序启动 - Start
         foreach (EventLoopModule module in moduleList) {
-            if (!module.Cid.IsPrivateScript) {
+            if (!module.Id.IsPrivateScript) {
                 continue;
             }
             module.InvokeStart();
@@ -498,7 +498,7 @@ public class DisruptorEventLoop<T> : AbstractEventLoop, IDisruptorEventLoop<T> w
         // 逆序停止
         for (int index = moduleList.Count - 1; index >= 0; index--) {
             EventLoopModule module = moduleList[index];
-            if (!module.Cid.IsPrivateScript) {
+            if (!module.Id.IsPrivateScript) {
                 continue;
             }
             if (module.Status != ComponentStatus.Running) {
@@ -517,7 +517,7 @@ public class DisruptorEventLoop<T> : AbstractEventLoop, IDisruptorEventLoop<T> w
     protected void DestroyModules() {
         // 顺序销毁 -- 组件之间不能有时序依赖
         foreach (EventLoopModule module in moduleList) {
-            if (module.Cid.shared) {
+            if (module.Id.shared) {
                 continue;
             }
             if (module.Status == ComponentStatus.New) {

@@ -20,6 +20,7 @@ using System;
 using System.Collections.Generic;
 using System.Reflection;
 using Wjybxx.Commons;
+using Wjybxx.Commons.Collections;
 using Wjybxx.Dson.Codec.Attributes;
 using Wjybxx.Dson.IO;
 
@@ -58,18 +59,24 @@ internal interface IEnumCodec<T>
 /// <typeparam name="T"></typeparam>
 public sealed class EnumCodec<T> : IDsonCodec<T>, IEnumCodec<T>, IKeyCodec<T> where T : struct, Enum
 {
-    private readonly Dictionary<T, EnumValueInfo<T>> _value2EnumDic;
-    private readonly Dictionary<int, EnumValueInfo<T>> _number2EnumDic;
-    private readonly Dictionary<string, EnumValueInfo<T>> _name2EnumDic;
+    private readonly IDictionary<T, EnumValueInfo<T>> _value2EnumDic;
+    private readonly IDictionary<int, EnumValueInfo<T>> _number2EnumDic;
+    private readonly IDictionary<string, EnumValueInfo<T>> _name2EnumDic;
     private readonly bool _isFlags;
     private readonly bool _isWriteAsString;
 
     public EnumCodec() {
         T[] values = EnumUtil.GetValues<T>();
         string[] names = EnumUtil.GetNames<T>();
-        _value2EnumDic = new Dictionary<T, EnumValueInfo<T>>(values.Length);
-        _number2EnumDic = new Dictionary<int, EnumValueInfo<T>>(values.Length);
-        _name2EnumDic = new Dictionary<string, EnumValueInfo<T>>(values.Length);
+        if (values.Length <= 8) {
+            _value2EnumDic = new ArrayDictionary<T, EnumValueInfo<T>>(values.Length);
+            _number2EnumDic = new ArrayDictionary<int, EnumValueInfo<T>>(values.Length);
+            _name2EnumDic = new ArrayDictionary<string, EnumValueInfo<T>>(values.Length);
+        } else {
+            _value2EnumDic = new Dictionary<T, EnumValueInfo<T>>(values.Length);
+            _number2EnumDic = new Dictionary<int, EnumValueInfo<T>>(values.Length);
+            _name2EnumDic = new Dictionary<string, EnumValueInfo<T>>(values.Length);
+        }
         _isFlags = EnumUtil.IsFlags<T>();
         _isWriteAsString = (EnumCodecUtil.GetEncodeFeatures<T>() & SerializeFeatures.EnumAsString) != 0;
 

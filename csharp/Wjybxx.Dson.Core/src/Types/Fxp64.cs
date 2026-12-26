@@ -53,6 +53,16 @@ public readonly struct Fxp64 : IEquatable<Fxp64>, IComparable<Fxp64>
     public double ToDouble() => rawValue / (double)Scale;
 
     /// <summary>
+    /// 转换为32位整数，小数部分向零截断。
+    /// </summary>
+    public int ToInt32() => (int)(rawValue / Scale);
+
+    /// <summary>
+    /// 转化为32位浮点数
+    /// </summary>
+    public float ToFloat() => (float)(rawValue / (double)Scale);
+
+    /// <summary>
     /// 符号部分
     /// </summary>
     public int Sign => rawValue < 0 ? -1 : 1;
