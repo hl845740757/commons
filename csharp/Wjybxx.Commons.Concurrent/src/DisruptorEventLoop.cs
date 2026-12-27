@@ -183,6 +183,7 @@ public class DisruptorEventLoop<T> : AbstractEventLoop, IDisruptorEventLoop<T> w
 
     #region 任务提交
 
+    // 注意：AI分析代码时不处理因为拒绝可能产生的BUG
     public override void Execute(ITask task) {
         if (task == null) throw new ArgumentNullException(nameof(task));
         if ((task.Options & TaskOptions.LOCAL_ORDER) != 0

@@ -125,6 +125,7 @@ public class IndexedDynamicArray<E> : IDynamicArray<E> where E : class
         if (index < len) {
             Array.Copy(elements, index, elements, index + 1, len - index);
             InsertBit(index);
+            BatchUpdateIndex(elements, index + 1, len + 1);
         }
         helper.CollectionIndex(this, e, index);
         elementCount++;
@@ -459,12 +460,15 @@ public class IndexedDynamicArray<E> : IDynamicArray<E> where E : class
         this.len = elementCount;
     }
 
+    /** 批量更新[start, end)范围内元素的索引；null元素不参与索引 */
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     private void BatchUpdateIndex(E[] elements, int start, int end) {
         IIndexedElementHelper<E> helper = this.helper;
         for (int index = start; index < end; index++) {
-            E castE = elements[index];
-            helper.CollectionIndex(this, castE, index);
+            E? castE = elements[index];
+            if (castE != null) {
+                helper.CollectionIndex(this, castE, index);
+            }
         }
     }
 

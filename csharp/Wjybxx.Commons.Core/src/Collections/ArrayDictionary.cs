@@ -448,11 +448,6 @@ public sealed class ArrayDictionary<TKey, TValue> : ISequencedDictionary<TKey, T
         _table[index] = new Node(key, value);
     }
 
-    public void InsertPair(int index, TKey key, TValue value) {
-        ArrayUtil.CheckInsert(index, _count);
-        ArrayUtil.Insert(ref _table, index, new Node(key, value));
-    }
-
     /// <summary>
     /// 添加可重复元素(当做List用)
     /// </summary>
@@ -691,6 +686,7 @@ public sealed class ArrayDictionary<TKey, TValue> : ISequencedDictionary<TKey, T
             return;
         }
         ArrayUtil.MoveTo(_table, index, 0);
+        _version++;
     }
 
     private void MoveToLast(int index) {
@@ -698,6 +694,7 @@ public sealed class ArrayDictionary<TKey, TValue> : ISequencedDictionary<TKey, T
             return;
         }
         ArrayUtil.MoveTo(_table, index, _count - 1);
+        _version++;
     }
 
     #endregion

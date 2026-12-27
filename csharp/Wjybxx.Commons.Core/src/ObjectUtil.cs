@@ -156,9 +156,9 @@ public static class ObjectUtil
         return mode switch
         {
             RangeMode.Closed => value.Substring(start, end - start + 1),
-            RangeMode.Open => value.Substring(start + 1, end - start),
+            RangeMode.Open => end == start ? string.Empty : value.Substring(start + 1, end - start - 1),
             RangeMode.LeftClosed => value.Substring(start, end - start),
-            RangeMode.LeftOpen => value.Substring(start + 1, end - start + 1),
+            RangeMode.LeftOpen => value.Substring(start + 1, end - start),
             _ => throw new ArgumentOutOfRangeException(nameof(mode), mode, null),
         };
     }
@@ -183,9 +183,13 @@ public static class ObjectUtil
     public static StringBuilder Append2(this StringBuilder sb, string value, int start, int end, RangeMode mode) {
         switch (mode) {
             case RangeMode.Closed: sb.Append(value, start, end - start + 1); break;
-            case RangeMode.Open: sb.Append(value, start + 1, end - start); break;
+            case RangeMode.Open:
+                if (start != end) {
+                    sb.Append(value, start + 1, end - start - 1);
+                }
+                break;
             case RangeMode.LeftClosed: sb.Append(value, start, end - start); break;
-            case RangeMode.LeftOpen: sb.Append(value, start + 1, end - start + 1); break;
+            case RangeMode.LeftOpen: sb.Append(value, start + 1, end - start); break;
             default: throw new ArgumentOutOfRangeException(nameof(mode), mode, null);
         }
         return sb;

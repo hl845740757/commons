@@ -32,8 +32,6 @@ public interface IArrayPool<T> : IObjectPool<T[]>
 {
     /// <summary>
     /// 共享数组池
-    /// 1. 默认最大只保存1M大小的数组
-    /// 2. 默认不执行清理(稳定API)
     /// </summary>
     public static IArrayPool<T> Shared { get; } = new ArrayPoolAdapter<T>(ArrayPool<T>.Shared, 4096);
 

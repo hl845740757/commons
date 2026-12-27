@@ -60,6 +60,57 @@ public class FutureAwaitTest
         }
     }
 
+    /// <summary>
+    /// 已完成(结果已持久化)的ValueFuture绑定executor时，回调应提交给executor执行，而不是抛异常
+    /// </summary>
+    [Test]
+    public void TestAwaitMemorizedValueFutureOnExecutor() {
+        Assert.IsFalse(globalEventLoop.InEventLoop(), "precondition: 当前线程不能是目标eventLoop");
+
+        // 工厂方法创建
+        Assert.AreEqual(5, AwaitOnEventLoop(ValueFuture<int>.FromResult(5)).Get());
+        // 同步完成的async方法
+        Assert.AreEqual(1, AwaitOnEventLoop(SyncCompletedAsync()).Get());
+        // 非泛型版本
+        AwaitOnEventLoop(ValueFuture.FromResult()).Await();
+        // Awaitable2
+        TaskResult<int> result = AwaitOnEventLoop2(ValueFuture<int>.FromResult(7)).Get();
+        Assert.AreEqual(7, result.Result);
+
+        // 失败：异常应原样传播，而不是被InvalidOperationException掩盖
+        InvalidOperationException ex = Assert.Throws<InvalidOperationException>(() =>
+            AwaitOnEventLoop(ValueFuture<int>.FromException(new InvalidOperationException("boom"))).Get());
+        Assert.AreEqual("boom", ex.Message);
+    }
+
+    private static async IFuture<int> AwaitOnEventLoop(ValueFuture<int> future) {
+        Assert.IsTrue(future.IsMemorized, "precondition: future must be memorized");
+        int r = await future.GetAwaitable(globalEventLoop);
+        Assert.IsTrue(globalEventLoop.InEventLoop(), "continuation should run in target eventLoop");
+        return r;
+    }
+
+    private static async IFuture<TaskResult<int>> AwaitOnEventLoop2(ValueFuture<int> future) {
+        TaskResult<int> result = await future.GetAwaitable2(globalEventLoop);
+        Assert.IsTrue(globalEventLoop.InEventLoop(), "continuation should run in target eventLoop");
+        return result;
+    }
+
+    private static async IFuture AwaitOnEventLoop(ValueFuture future) {
+        Assert.IsTrue(future.IsMemorized, "precondition: future must be memorized");
+        await future.GetAwaitable(globalEventLoop);
+        Assert.IsTrue(globalEventLoop.InEventLoop(), "continuation should run in target eventLoop");
+    }
+
+    /// <summary>
+    /// 同步完成的async方法 -- 返回的ValueFuture结果已持久化
+    /// </summary>
+#pragma warning disable CS1998 // 故意不含await
+    private static async ValueFuture<int> SyncCompletedAsync() {
+        return 1;
+    }
+#pragma warning restore CS1998
+
     private static async IFuture<int> CountAsync() {
         IFuture<int> future = ExecutorUtil.SubmitFunc(executor, () => 1).AsFuture();
         Assert.IsFalse(globalEventLoop.InEventLoop(), "0. before globalEventLoop.InEventLoop() == true");

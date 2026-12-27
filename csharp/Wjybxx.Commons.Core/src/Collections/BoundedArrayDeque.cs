@@ -379,6 +379,9 @@ public class BoundedArrayDeque<T> : IDeque<T>
     private int IndexOf(T item) {
         int head = _head;
         int tail = _tail;
+        if (head < 0) {
+            return -1; // 空队列时head和tail均为-1
+        }
         // 显式测试null可能导致装箱
         IEqualityComparer<T> comparer = EqualityComparer<T>.Default;
         if (head <= tail) {

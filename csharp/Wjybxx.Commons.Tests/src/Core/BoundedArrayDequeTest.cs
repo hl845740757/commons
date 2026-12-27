@@ -205,4 +205,21 @@ public class BoundedArrayDequeTest
             Assert.That(deque[i], Is.EqualTo(numbers[i]));
         }
     }
+
+    /// <summary>
+    /// 回归测试：空队列调用Remove应返回false，而不是抛异常
+    /// </summary>
+    [Test]
+    public void TestRemoveOnEmptyDeque() {
+        BoundedArrayDeque<int> deque = new BoundedArrayDeque<int>(QueueCapacity);
+        Assert.That(deque.Remove(1), Is.False);
+
+        // 清空后再移除
+        deque.AddLast(1);
+        deque.AddLast(2);
+        Assert.That(deque.Remove(1), Is.True);
+        Assert.That(deque.Remove(2), Is.True);
+        Assert.That(deque.Remove(2), Is.False);
+        Assert.That(deque.Contains(2), Is.False);
+    }
 }

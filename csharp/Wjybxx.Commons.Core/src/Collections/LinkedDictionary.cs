@@ -492,12 +492,16 @@ public class LinkedDictionary<TKey, TValue> : ISequencedDictionary<TKey, TValue>
     /// </summary>
     public ref TValue GetValueRefOrAddDefault(TKey key, out bool exists) {
         _table ??= new Node[_mask + 2];
+        Node[] table = _table;
         int hash = KeyHash(key, _keyComparer);
         int pos = Find(key, hash);
         if (pos < 0) {
             exists = false;
             pos = -pos - 1;
             Insert(pos, hash, key, default, InsertionOrder.Default);
+            if (table != _table) {
+                pos = Find(key, hash); // rehash
+            }
         } else {
             exists = true;
         }
@@ -1042,9 +1046,7 @@ public class LinkedDictionary<TKey, TValue> : ISequencedDictionary<TKey, TValue>
 
     /** 如果插入成功(新增元素)，则返回true */
     private bool TryInsert(TKey key, TValue value, InsertionOrder order, InsertionBehavior behavior) {
-        if (_table == null) {
-            _table = new Node[_mask + 2];
-        }
+        _table ??= new Node[_mask + 2];
         int hash = KeyHash(key, _keyComparer);
         int pos = Find(key, hash);
         if (pos >= 0) {
@@ -1061,9 +1063,7 @@ public class LinkedDictionary<TKey, TValue> : ISequencedDictionary<TKey, TValue>
 
     /** 如果是insert则返回true */
     private PutResult<TValue> TryPut(TKey key, TValue value, PutBehavior behavior) {
-        if (_table == null) {
-            _table = new Node[_mask + 2];
-        }
+        _table ??= new Node[_mask + 2];
         int hash = KeyHash(key, _keyComparer);
         int pos = Find(key, hash);
         if (pos >= 0) {

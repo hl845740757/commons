@@ -62,6 +62,48 @@ public class LinkedDictionaryTest
         }
     }
 
+    /// <summary>
+    /// 回归测试：插入触发rehash时，返回的引用必须指向新表中的元素
+    /// </summary>
+    [Test]
+    public void TestGetValueRefOrAddDefault() {
+        {
+            // 初始容量4(maxFill=3)，第3次插入触发rehash -- 旧实现返回的是旧表下标在新表中的槽位
+            LinkedDictionary<int, int> dictionary = new LinkedDictionary<int, int>(1);
+            dictionary.GetValueRefOrAddDefault(1, out bool exists) = 1;
+            Assert.IsFalse(exists);
+            dictionary.GetValueRefOrAddDefault(2, out exists) = 2;
+            Assert.IsFalse(exists);
+
+            dictionary.GetValueRefOrAddDefault(3, out exists) = 33;
+            Assert.IsFalse(exists);
+
+            Assert.AreEqual(33, dictionary[3]);
+            Assert.AreEqual(1, dictionary[1]);
+            Assert.AreEqual(2, dictionary[2]);
+            Assert.AreEqual(3, dictionary.Count);
+
+            // key已存在：返回关联值的引用，不新增元素
+            dictionary.GetValueRefOrAddDefault(3, out exists) = 44;
+            Assert.IsTrue(exists);
+            Assert.AreEqual(44, dictionary[3]);
+            Assert.AreEqual(3, dictionary.Count);
+        }
+        {
+            // 多次扩容
+            const int expectedCount = 1000;
+            LinkedDictionary<int, int> dictionary = new LinkedDictionary<int, int>();
+            for (int i = 0; i < expectedCount; i++) {
+                dictionary.GetValueRefOrAddDefault(i, out bool exists) = i * 2;
+                Assert.IsFalse(exists);
+            }
+            Assert.AreEqual(expectedCount, dictionary.Count);
+            for (int i = 0; i < expectedCount; i++) {
+                Assert.AreEqual(i * 2, dictionary[i]);
+            }
+        }
+    }
+
     [Test]
     [Repeat(5)]
     public void TestStringDic1() {

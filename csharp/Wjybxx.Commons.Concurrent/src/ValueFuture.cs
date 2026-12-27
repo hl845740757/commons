@@ -363,8 +363,15 @@ public readonly struct ValueFuture
     }
 
     internal void OnCompleted(Action<object> action, object state, IExecutor? executor, int options) {
-        if (_future == null) throw new InvalidOperationException();
         if (action == null) throw new ArgumentNullException(nameof(action));
+        if (_future == null) {
+            if (ExecutorUtil.IsInlinable(executor, options)) {
+                action(state);
+            } else {
+                executor.Execute(action, state, options);
+            }
+            return;
+        }
         if (_future is IValuePromise valuePromise) {
             if (executor != null) {
                 valuePromise.OnCompletedAsync(_reentryId, executor, action, state, options);
@@ -737,8 +744,15 @@ public readonly struct ValueFuture<T>
 
     internal void OnCompleted(Action<object> action, object state,
                               IExecutor? executor, int options) {
-        if (_future == null) throw new InvalidOperationException();
         if (action == null) throw new ArgumentNullException(nameof(action));
+        if (_future == null) {
+            if (ExecutorUtil.IsInlinable(executor, options)) {
+                action(state);
+            } else {
+                executor.Execute(action, state, options);
+            }
+            return;
+        }
         if (_future is IValuePromise valuePromise) {
             if (executor != null) {
                 valuePromise.OnCompletedAsync(_reentryId, executor, action, state, options);

@@ -397,6 +397,7 @@ public static partial class CollectionUtil
         list.AddRange(values);
 #else
         if (values is List<T> other) {
+            if (other.Count == 0) return;
             if (list.Capacity < list.Count + other.Count) {
                 list.Capacity = list.Count + other.Count;
             }
@@ -406,6 +407,7 @@ public static partial class CollectionUtil
             return;
         }
         if (values is T[] array) {
+            if (array.Length == 0) return;
             if (list.Capacity < list.Count + array.Length) {
                 list.Capacity = list.Count + array.Length;
             }
@@ -414,15 +416,7 @@ public static partial class CollectionUtil
             }
             return;
         }
-        if (values is ICollection<T> collection) {
-            if (collection.Count == 0) return;
-            if (list.Capacity < list.Count + collection.Count) {
-                list.Capacity = list.Count + collection.Count;
-            }
-        }
-        foreach (T e in values) {
-            list.Add(e);
-        }
+        list.AddRange(values);
 #endif
     }
 

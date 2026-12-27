@@ -533,6 +533,60 @@ public class DynamicArrayTest
     }
 
     /// <summary>
+    /// IndexedDynamicArray：Insert后被后移的元素需更新缓存的索引，否则Contains/Remove失效
+    /// </summary>
+    [Test]
+    public void TestIndexedDynamicArrayInsertUpdatesShiftedIndexes() {
+        {
+            IndexedDynamicArray<Indexed> arr = new(Helper.Inst, 4); // 顺便测试扩容
+            Indexed a = new(1), b = new(2), c = new(3), d = new(4);
+            arr.Add(a);
+            arr.Add(b);
+            arr.Add(c);
+            arr.Add(d);
+
+            Indexed x = new(0);
+            arr.Insert(0, x); // [x, a, b, c, d]
+            Assert.AreEqual(0, x.qIndex);
+            Assert.AreEqual(1, a.qIndex);
+            Assert.AreEqual(2, b.qIndex);
+            Assert.AreEqual(3, c.qIndex);
+            Assert.AreEqual(4, d.qIndex);
+            Assert.IsTrue(arr.Contains(d));
+            Assert.AreEqual(2, arr.IndexOf(b));
+
+            // Insert后MoveTo依赖正确的索引
+            arr.MoveTo(d, 1); // [x, d, a, b, c]
+            CollectionAssert.AreEqual(new[] { 0, 4, 1, 2, 3 }, arr.ToList().Select(e => e.val).ToArray());
+
+            Assert.IsTrue(arr.Remove(d));
+            Assert.IsTrue(arr.Remove(a));
+            CollectionAssert.AreEqual(new[] { 0, 2, 3 }, arr.ToList().Select(e => e.val).ToArray());
+        }
+        {
+            // 含null槽位 -- null元素不参与索引更新
+            IndexedDynamicArray<Indexed> arr = new(Helper.Inst, 8, 2.0f); // 禁用自动压缩
+            Indexed a = new(1), b = new(2), c = new(3), d = new(4);
+            arr.Add(a);
+            arr.Add(b);
+            arr.Add(c);
+            arr.Add(d);
+            Assert.IsTrue(arr.Remove(b)); // [a, null, c, d]
+
+            Indexed x = new(0);
+            arr.Insert(0, x); // [x, a, null, c, d]
+            Assert.AreEqual(1, a.qIndex);
+            Assert.AreEqual(-1, b.qIndex);
+            Assert.AreEqual(3, c.qIndex);
+            Assert.AreEqual(4, d.qIndex);
+            Assert.IsTrue(arr.Contains(d));
+            Assert.AreEqual(2, arr.IndexOf(null));
+            Assert.IsTrue(arr.Remove(d));
+            Assert.IsFalse(arr.Contains(b));
+        }
+    }
+
+    /// <summary>
     /// SmallDynamicArray 容量受 64 上限约束
     /// </summary>
     [Test]

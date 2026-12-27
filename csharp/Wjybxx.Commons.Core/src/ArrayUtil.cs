@@ -396,9 +396,13 @@ public static class ArrayUtil
     public static void Clear2<T>(T[] list, int star, int end, RangeMode mode = RangeMode.LeftClosed) {
         switch (mode) {
             case RangeMode.Closed: Array.Clear(list, star, end - star + 1); break;
-            case RangeMode.Open: Array.Clear(list, star + 1, end - star); break;
+            case RangeMode.Open:
+                if (star != end) {
+                    Array.Clear(list, star + 1, end - star - 1);
+                }
+                break;
             case RangeMode.LeftClosed: Array.Clear(list, star, end - star); break;
-            case RangeMode.LeftOpen: Array.Clear(list, star + 1, end - star + 1); break;
+            case RangeMode.LeftOpen: Array.Clear(list, star + 1, end - star); break;
             default: throw new ArgumentOutOfRangeException(nameof(mode));
         }
     }
